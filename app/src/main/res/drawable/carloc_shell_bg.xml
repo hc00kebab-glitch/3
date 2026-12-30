@@ -1,0 +1,485 @@
+
+cat <<'EOF' > app/src/main/res/drawable/carloc_full_bg.xml
+
+cat <<'EOF' > app/src/main/res/drawable/carloc_inner_box.xml
+
+cat <<'EOF' > app/src/main/res/drawable/carloc_btn.xml
+
+cat <<'EOF' > app/src/main/res/drawable/carloc_btn_red.xml
+
+
+
+
+cat <<'EOF' > app/src/main/res/layout/activity_main.xml
+
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:text="車載端末メニュー"
+    android:textColor="#FFFFFF"
+    android:textSize="22sp"
+    android:textStyle="bold" />
+
+<TextView
+    android:id="@+id/statusText"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="12dp"
+    android:text="Googleマップ上に重ねて表示します"
+    android:textColor="#DBEAFE"
+    android:textSize="14sp" />
+
+<Button
+    android:id="@+id/btnStartOverlay"
+    android:layout_width="match_parent"
+    android:layout_height="56dp"
+    android:layout_marginTop="28dp"
+    android:background="@drawable/carloc_btn"
+    android:text="オーバーレイ起動"
+    android:textColor="#111111"
+    android:textSize="18sp"
+    android:textStyle="bold" />
+
+<Button
+    android:id="@+id/btnStopOverlay"
+    android:layout_width="match_parent"
+    android:layout_height="50dp"
+    android:layout_marginTop="14dp"
+    android:background="@drawable/carloc_btn_red"
+    android:text="停止"
+    android:textColor="#4F0D0D"
+    android:textSize="16sp"
+    android:textStyle="bold" />
+
+
+cat <<'EOF' > app/src/main/res/layout/overlay_root.xml
+
+<!-- 1. 最小表示（緑バナー右下） -->
+<LinearLayout
+    android:id="@+id/overlayMini"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="@drawable/carloc_shell_bg"
+    android:orientation="vertical"
+    android:padding="8dp">
+
+    <TextView
+        android:id="@+id/tvMiniTether"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="通信：中継"
+        android:textColor="#4ADE80"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tvMiniVol"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:text="音量：60%"
+        android:textColor="#FFFFFF"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tvMiniPower"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:text="電源：外部接続"
+        android:textColor="#FDE68A"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+</LinearLayout>
+
+<!-- 2. 中くらい（クイック操作パネル） -->
+<LinearLayout
+    android:id="@+id/overlayMedium"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="10dp"
+    android:background="@drawable/carloc_shell_bg"
+    android:orientation="vertical"
+    android:padding="12dp"
+    android:visibility="gone">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="車載端末メニュー"
+        android:textColor="#FFFFFF"
+        android:textSize="15sp"
+        android:textStyle="bold" />
+
+    <!-- テザリング -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/carloc_inner_box"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="10dp">
+
+        <TextView
+            android:id="@+id/tvMedTether"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="通信：中継"
+            android:textColor="#4ADE80"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnMedTether"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:background="@drawable/carloc_btn"
+            android:paddingHorizontal="12dp"
+            android:text="通信設定"
+            android:textColor="#111111"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- 音量調整 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/carloc_inner_box"
+        android:orientation="vertical"
+        android:padding="10dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="音量調整（メディア）"
+                android:textColor="#E2E8F0"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/tvMedVol"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="60%"
+                android:textColor="#FFFFFF"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <ProgressBar
+            android:id="@+id/pbMedVol"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="12dp"
+            android:layout_marginVertical="6dp"
+            android:max="100"
+            android:progress="60" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <Button
+                android:id="@+id/btnVolDown"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/carloc_btn"
+                android:text="－"
+                android:textColor="#111111"
+                android:textStyle="bold" />
+            <Button
+                android:id="@+id/btnVolUp"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:background="@drawable/carloc_btn"
+                android:text="＋"
+                android:textColor="#111111"
+                android:textStyle="bold" />
+            <Button
+                android:id="@+id/btnMedMute"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1.2"
+                android:background="@drawable/carloc_btn"
+                android:text="消音"
+                android:textColor="#111111"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- 電源詳細 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/carloc_inner_box"
+        android:orientation="vertical"
+        android:padding="10dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <TextView
+                android:id="@+id/tvMedPower"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="外部電源：接続中（充電中）"
+                android:textColor="#FDE68A"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/tvMedBatteryPct"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="100%"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <ProgressBar
+            android:id="@+id/pbMedPower"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="10dp"
+            android:layout_marginTop="6dp"
+            android:max="100"
+            android:progress="100" />
+    </LinearLayout>
+
+    <!-- 下部アクション -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:orientation="horizontal">
+        <Button
+            android:id="@+id/btnMedMenu"
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:background="@drawable/carloc_btn"
+            android:text="メニュー"
+            android:textColor="#111111"
+            android:textStyle="bold" />
+        <Button
+            android:id="@+id/btnMedBack"
+            android:layout_width="0dp"
+            android:layout_height="44dp"
+            android:layout_weight="1"
+            android:background="@drawable/carloc_btn"
+            android:text="戻る"
+            android:textColor="#111111"
+            android:textStyle="bold" />
+    </LinearLayout>
+</LinearLayout>
+
+<!-- 3. フルスクリーンメニュー（白縁なし・縦4×横2） -->
+<LinearLayout
+    android:id="@+id/overlayFull"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/carloc_full_bg"
+    android:orientation="vertical"
+    android:padding="14dp"
+    android:visibility="gone">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingBottom="8dp">
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="車載端末メニュー"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+        <TextView
+            android:id="@+id/tvFullClock"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="--:--"
+            android:textColor="#FFFFFF"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <GridLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@drawable/carloc_inner_box"
+        android:columnCount="2"
+        android:padding="12dp"
+        android:rowCount="4">
+
+        <Button
+            android:id="@+id/btnFullMap"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_rowWeight="1"
+            android:layout_columnWeight="1"
+            android:layout_margin="8dp"
+            android:background="@drawable/carloc_btn"
+            android:text="地図"
+            android:textColor="#111111"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnFullRadio"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_rowWeight="1"
+            android:layout_columnWeight="1"
+            android:layout_margin="8dp"
+            android:background="@drawable/carloc_btn"
+            android:text="無線"
+            android:textColor="#111111"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnFullBrowser"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_rowWeight="1"
+            android:layout_columnWeight="1"
+            android:layout_margin="8dp"
+            android:background="@drawable/carloc_btn"
+            android:text="通信"
+            android:textColor="#111111"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnFullPhone"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_rowWeight="1"
+            android:layout_columnWeight="1"
+            android:layout_margin="8dp"
+            android:background="@drawable/carloc_btn"
+            android:text="電話"
+            android:textColor="#111111"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnFullFuel"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_rowWeight="1"
+            android:layout_columnWeight="1"
+            android:layout_margin="8dp"
+            android:background="@drawable/carloc_btn"
+            android:text="給油"
+            android:textColor="#111111"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnFullSettings"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_rowWeight="1"
+            android:layout_columnWeight="1"
+            android:layout_margin="8dp"
+            android:background="@drawable/carloc_btn"
+            android:text="設定"
+            android:textColor="#111111"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnFullMute"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_rowWeight="1"
+            android:layout_columnWeight="1"
+            android:layout_margin="8dp"
+            android:background="@drawable/carloc_btn"
+            android:text="消音"
+            android:textColor="#111111"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnFullExit"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_rowWeight="1"
+            android:layout_columnWeight="1"
+            android:layout_margin="8dp"
+            android:background="@drawable/carloc_btn_red"
+            android:text="終了"
+            android:textColor="#4F0D0D"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+    </GridLayout>
+
+    <!-- 下部フッター（上の余白広め＋大きめ現在地/戻る＋中央FZ-N1） -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingTop="12dp">
+
+        <Button
+            android:id="@+id/btnFullCurrent"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:background="@drawable/carloc_btn"
+            android:minWidth="96dp"
+            android:paddingHorizontal="18dp"
+            android:text="現在地"
+            android:textColor="#111111"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="車載端末 FZ-N1"
+            android:textColor="#DBEAFE"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnFullBack"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:background="@drawable/carloc_btn"
+            android:minWidth="96dp"
+            android:paddingHorizontal="18dp"
+            android:text="戻る"
+            android:textColor="#111111"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+</LinearLayout>
+
+
+echo "完了しました！このまま GitHub に push すると Actions タブから APK をダウンロードできます。"

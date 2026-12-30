@@ -1,0 +1,95 @@
+
+<uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+<uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+
+<application
+    android:allowBackup="true"
+    android:label="車載端末メニュー"
+    android:supportsRtl="true"
+    android:theme="@style/Theme.AppCompat.Light.NoActionBar">
+
+    <activity
+        android:name=".MainActivity"
+        android:exported="true">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+    </activity>
+
+    <service
+        android:name=".OverlayService"
+        android:enabled="true"
+        android:exported="false"
+        android:foregroundServiceType="specialUse" />
+</application>
+
+
+
+
+
+cat <<'EOF' > app/src/main/java/jp/carloc/overlay/MainActivity.kt
+package jp.carloc.overlay
+
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import android.widget.Button
+import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
+
+class MainActivity : AppCompatActivity() {
+
+private val OVERLAY_REQ_CODE = 1001
+
+override fun onCreate(savedInstanceState: Bundle?) {
+    super.onCreate(savedInstanceState)
+    setContentView(R.layout.activity_main)
+
+    val statusText = findViewById<TextView>(R.id.statusText)
+    val btnStart = findViewById<Button>(R.id.btnStartOverlay)
+    val btnStop = findViewById<Button>(R.id.btnStopOverlay)
+
+    btnStart.setOnClickListener {
+        if (!Settings.canDrawOverlays(this)) {
+            statusText.text = "「他のアプリの上に重ねて表示」を許可してください"
+            val intent = Intent(
+                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                Uri.parse("package:$packageName")
+            )
+            startActivityForResult(intent, OVERLAY_REQ_CODE)
+        } else {
+            startOverlayService()
+            finish()
+        }
+    }
+
+    btnStop.setOnClickListener {
+        stopService(Intent(this, OverlayService::class.java))
+        statusText.text = "オーバーレイを停止しました"
+    }
+}
+
+override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+    super.onActivityResult(requestCode, resultCode, data)
+    if (requestCode == OVERLAY_REQ_CODE && Settings.canDrawOverlays(this)) {
+        startOverlayService()
+        finish()
+    }
+}
+
+private fun startOverlayService() {
+    val intent = Intent(this, OverlayService::class.java)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        startForegroundService(intent)
+    } else {
+        startService(intent)
+    }
+}
+
+
+}
